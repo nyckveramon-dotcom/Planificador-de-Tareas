@@ -16,55 +16,244 @@
     <link href="css/styles.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="main-bg">
 
-    <div class="container-fluid vh-100">
-        <div class="row h-100">
+    <div class="dashboard-shell" id="dashboardShell">
+        <!-- Barra lateral (Sidebar) con botón para colapsar a íconos -->
+        <aside class="sidebar-panel d-flex justify-content-between text-white" id="sidebarPanel">
+            <div>
+                <div class="sidebar-top-bar d-flex justify-content-end p-2">
+                    <button type="button" class="btn-collapse-sidebar" id="btnToggleSidebar"
+                        aria-label="Contraer o expandir menú" title="Contraer o expandir menú">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+                </div>
 
-            <!--- Columna izquierda (Sidebar responsivo: se oculta en celulares 'd-none d-md-flex') -->
-            <div class="col-md-3 col-lg-2 sidebar-bg text-white p-4 px-0 d-md-flex flex-column justify-content-between">
-                <div class="px-3">
-                    <div class="header-sidebar mb-4">
-                        <h3>Planificador de tareas</h3>
-                        <p class="small text-white-50">Pequeños pasos, grandes logros</p>
+                <div class="sidebar-banner">
+                    <h3 class="mb-1">Planificador de tareas</h3>
+                    <p class="mb-0">Pequeños pasos, grandes logros</p>
+                </div>
+
+                <nav class=" nav flex-column gap-2 px-3 mt-4" aria-label="Menú principal">
+                    <a href="#Inicio" class="nav-link sidebar-link active" title="Inicio">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span class="nav-label">Inicio</span>
+                    </a>
+                    <a href="#Calendario" class="nav-link sidebar-link" title="Calendario">
+                        <i class="bi bi-calendar3"></i>
+                        <span class="nav-label">Calendario</span>
+                    </a>
+                    <a href="#Tareashoy" class="nav-link sidebar-link" title="Tareas de hoy">
+                        <i class="bi bi-check2-square"></i>
+                        <span class="nav-label">Tareas de hoy</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="sidebar-footer px-3 pb-3"></div>
+        </aside>
+
+        <!-- Área principal del dashboard -->
+        <main class="dashboard-main">
+            <!-- Fila 1: Saludo + Píldora de Hora / Fecha / Clima-->
+            <header class="top-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="greeting-title mb-1">¡Hola, Nycol!</h1>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="status-pill d-flex align-items-center gap-3 px-4 py-2 text-white">
+                        <div class="d-flex align-items-center gap-2 pe-3 border-end border-light border-opacity-25">
+                            <i class="bi bi-clock"></i>
+                            <span id="horaActual" class="fw-semibold">3:27 PM</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 pe-3 border-end border-light border-opacity-25">
+                            <i class="bi bi-calendar-event"></i>
+                            <span id="fechaActual" class="small">Jueves, 3 Diciembre 2026</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-brightness-high-fill text-warning"></i>
+                            <div class="lh-1">
+                                <div id="tempActual" class="fw-semibold small">23°C</div>
+                                <div class="opacity-75" style="font-size: 0.72rem;">Soacha</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <ul class="nav flex-column px-2">
-                        <li class="nav-item mb-2"><a href="#Inicio" class="nav-link text-white ps-0">Inicio</a></li>
-                        <li class="nav-item mb-2"><a href="#Calendario"
-                                class="nav-link text-white-50 ps-0">Calendario</a></li>
-                        <li class="nav-item mb-2"><a href="#Tareashoy" class="nav-link text-white-50 ps-0">Tareas de
-                                hoy</a></li>
-                    </ul>
                 </div>
-                <div class="mt-auto pt-4"></div>
-            </div>
+            </header>
 
-            <!--- Columna derecha / Principal centrado en la mitad -->
-            <div class="col-12 col-md-9 col-lg-10 main-bg p-4 overflow-auto">
+            <!-- Fila 2: 3 columnas calendario, recordatorios, temperatura + musica-->
+            <section class="widgets-grid mb-4" id="Calendario">
 
-                <!-- Contenedor centrado para que no ocupe todo el borde extremo -->
-                <div class="col-lg-10 mx-auto">
-                    <h2>¡Hola, Nycol!</h2>
-                    <p class="text-muted">Hoy es un gran día para avanzar hacia tus metas.🌼</p>
+                <!-- Widget 1: Calendario-->
+                <article class="dash-card calendar-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar3 text-success"></i>
+                            <h5 class="card-heading mb-0">Calendario</h5>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="mesAnioLabel" class="small fw-semibold text-muted">3 Dic</span>
+                            <button type="button" class="btn-icon-subtle" id="btnMesAnterior" aria-label="Mes anterior">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <button type="button" class="btn-icon-subtle" id="btnMesSiguiente"
+                                aria-label="Mes siguiente">
+                                <i class="bi bi-chevron-rigth"></i>
+                            </button>
+                        </div>
+                    </div>
 
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="mb-0 fw-bold">Tareas de hoy</h4>
-                            <button class="btn btn-sm btn-success rounded-pill px-3" data-bs-toggle="modal"
-                                data-bs-target="#modalNuevaTarea">+ Nueva tarea</button>
+                    <div class="calendar-weekdays">
+                        <span>Su</span>
+                        <span>Mo</span>
+                        <span>Tu</span>
+                        <span>We</span>
+                        <span>Th</span>
+                        <span>Fr</span>
+                        <span>Sa</span>
+                    </div>
+                    <div id="calendarioDias" class="calendar-days">
+                        <span class="muted-day"></span><span class="muted-day"></span>
+                        <span class="day-cell has-dot">1</span><span class="day-cell has-dot">2</span><span
+                            class="day-cell active-day">3</span><span class="day-cell has-dot">4</span><span
+                            class="day-cell has-dot">5</span>
+                        <span class="day-cell has-dot">6</span><span class="day-cell has-dot">7</span><span
+                            class="day-cell has-dot">8</span><span class="day-cell has-dot">9</span><span
+                            class="day-cell has-dot">10</span><span class="day-cell has-dot">11</span><span
+                            class="day-cell has-dot">12</span>
+                        <span class="day-cell has-dot">13</span><span class="day-cell has-dot">14</span><span
+                            class="day-cell has-dot">15</span><span class="day-cell has-dot">16</span><span
+                            class="day-cell has-dot">17</span><span class="day-cell has-dot">18</span><span
+                            class="day-cell has-dot">19</span>
+                        <span class="day-cell has-dot">20</span><span class="day-cell has-dot">21</span><span
+                            class="day-cell has-dot">22</span><span class="day-cell has-dot">23</span><span
+                            class="day-cell has-dot">24</span><span class="day-cell muted-day">25</span><span
+                            class="day-cell">26</span>
+                        <span class="day-cell has-dot">27</span><span class="day-cell has-dot">28</span><span
+                            class="day-cell has-dot">29</span><span class="day-cell has-dot">30</span><span
+                            class="day-cell has-dot">31</span>
+                    </div>
+                </article>
+
+                <!-- Widget 2: Recordatorios-->
+                <article class="dash-card reminders-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-bookmark-star-fill text-success"></i>
+                            <h5 class="card-heading mb-0">Recordatorios</h5>
+                        </div>
+                        <button type="button" class="btn-plus-circle" id="btnNuevoRecordatorio"
+                            aria-label="Nuevo recordatorio" title="Nuevo recordatorio">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+
+                    <ul class="list-unstyled reminders-list mb-0" id="listaRecordatorios">
+                        <li>
+                            <label class="reminder-item">
+                                <input type="checkbox" class="form-check-input">
+                                <span>Revisar avance de proyecto grupal</span>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="reminder-item">
+                                <input type="checkbox" class="form-check-input">
+                                <span>Pagar servicios</span>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="reminder-item">
+                                <input type="checkbox" class="form-check-input">
+                                <span>Llamar a la familia</span>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="reminder-item">
+                                <input type="checkbox" class="form-check-input">
+                                <span>Revisar avance de proyecto personal</span>
+                            </label>
+                        </li>
+                    </ul>
+                </article>
+
+                <!-- Widget 3: Columna derecha con Temperatura arriba + Musica abajo-->
+                <div class="side-stack">
+                    <article class="dash-card weather-card d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-sun-fill text-warning fs-5"></i>
+                                <span>Temperatura</span>
+                            </div>
+                            <p class="text-muted small mb-0">Soacha</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="temp-big">23°C</div>
+                        </div>
+                    </article>
+
+                    <article class="music-card text-white">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="music-cover">
+                                <i class="bi bi-music-note-beamed fs-4"></i>
+                            </div>
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="fw-semibold text-truncate">Lofi Study Beats</div>
+                                <div class="small opacity-75 text-truncate">Artist</div>
+                                <div class="small opacity-50 text-truncate">Album: Lofi Study</div>
+                            </div>
+                            <i class="bi bi-spotify fs-4 opacity-75"></i>
                         </div>
 
-                        <!--- Contenedor de tareas JS -->
-                        <div id="contenedorTareas"></div>
+                        <div class="music-progress mb-3">
+                            <div class="music-progress-bar"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-center align-items-center gap-4">
+                            <button type="button" class="music-btn" aria-label="Anterior">
+                                <i class="bi bi-skipt-start-fill"></i>
+                            </button>
+                            <button type="button" class="music-btn-play" id="btnPlayMusica"
+                                aria-label="Reproducir o pausar">
+                                <i class="bi bi-pause-fill"></i>
+                            </button>
+                            <button type="button" class="music-btn" aria-label="Siguiente">
+                                <i class="bi bi-skipt-end-fill"></i>
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <!-- Fila 3: Tareas de hoy (ancho completo, preservando #contenedorTareas) -->
+            <section class="dash-card tasks-card mb-4" id="Tareashoy">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                        <h4 class="card-heading mb-0 fw-bold">Tareas de hoy</h4>
                     </div>
+                    <button class="btn btn-sm btn-forest rounded-pill px-3" data-bs-toggle="modal"
+                        data-bs-target="#modalNuevaTarea">+ Nueva tarea</button>
                 </div>
 
-            </div>
+                <!-- Contenedor de tareas JS -->
+                <div id="contenedorTareas"></div>
+            </section>
 
-        </div>
+            <!-- Fila 4: Frase que cambia (ancho completo) -->
+            <section class="dash-card quote-card" id="Inicio">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="bi bi-quote fs-4 text-success"></i>
+                    <h5 class="card-heading mb-0">Frase del día</h5>
+                </div>
+                <p id="textoFrase" class="mb-0 quote-text">
+                    La disciplina es el puente entre metas y logros. - Jim Rohn
+                </p>
+            </section>
+
+        </main>
     </div>
 
+    <!-- Modal Nueva Tarea -->
     <div class="modal fade" id="modalNuevaTarea" tabindex="-1" aria-labelledby="modalNuevaTareaLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -85,35 +274,35 @@
                         <!---Nombre de la tarea-->
                         <div class="mb-3">
                             <label for="tituloTarea" class="form-label small fw-bold">* Nombre de la tarea</label>
-                            <input type="text" class="form-control rounded-pill px-3" id="tituloTarea" 
+                            <input type="text" class="form-control rounded-pill px-3" id="tituloTarea"
                                 placeholder="Ej. Estudiar JS">
                         </div>
                         <!---Descripción-->
                         <div class="mb-3">
                             <label for="descripcionTarea" class="form-label small fw-bold">* Descripción</label>
-                            <input type="text" class="form-control rounded-pill px-3" id="descripcionTarea" >
+                            <input type="text" class="form-control rounded-pill px-3" id="descripcionTarea">
                         </div>
                         <!-- Hora inicio y fin-->
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="horaInicio" class="form-label small fw-bold">* Hora inicio</label>
-                                <input type="time" class="form-control rounded-pill px-3" id="horaInicio" >
+                                <input type="time" class="form-control rounded-pill px-3" id="horaInicio">
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label for="horaFin" class="form-label small fw-bold">* Hora final</label>
-                                <input type="time" class="form-control rounded-pill px-3" id="horaFin" >
+                                <input type="time" class="form-control rounded-pill px-3" id="horaFin">
                             </div>
                         </div>
                         <!-- Fecha-->
                         <div class="mb-3">
                             <label for="fechaTarea" class="form-label small fw-bold">* Fecha de entrega</label>
-                            <input type="date" class="form-control rounded-pill px-3" id="fechaTarea" >
+                            <input type="date" class="form-control rounded-pill px-3" id="fechaTarea">
                         </div>
                         <!-- Categoría -->
                         <div class="mb-3">
                             <label for="categoriaTarea" class="form-label small fw-bold">* Categoría</label>
-                            <select class="form-select rounded-pill px-3" id="categoriaTarea" >
-                                <option value="" selected disabled>Seleccionar</option> 
+                            <select class="form-select rounded-pill px-3" id="categoriaTarea">
+                                <option value="" selected disabled>Seleccionar</option>
                                 <option value="Estudio">Estudio</option>
                                 <option value="Salud">Salud</option>
                                 <option value="Hogar">Hogar</option>
@@ -124,7 +313,7 @@
                         <!-- Prioridad -->
                         <div class="mb-3">
                             <label for="prioridadTarea" class="form-label small fw-bold">* Prioridad</label>
-                            <select class="form-select rounded-pill px-3" id="prioridadTarea" >
+                            <select class="form-select rounded-pill px-3" id="prioridadTarea">
                                 <option value="" selected disabled>Seleccionar</option>
                                 <option value="Alta">Alta</option>
                                 <option value="Media">Media</option>
@@ -143,9 +332,37 @@
         </div>
     </div>
     
+    <!-- Modal Nuevo Recordatorio -->
+    <div class="modal fade" id="modalNuevoRecordatorio" tabindex="-1" aria-labelledby="modalNuevoRecordatorioLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow rounded-4 p-2">
+                <div class="modal-header border-0 pb-1">
+                    <h6 class="modal-title fw-bold" id="modalNuevoRecordatorioLabel">
+                        <i class="bi bi-bookmark-star-fill text-success me-1"></i> Nuevo recordatorio
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-2">
+                    <form id="formularioNuevoRecordatorio">
+                        <div class="mb-3">
+                            <label for="textoRecordatorio" class="form-label small fw-semibold">Recordatorio</label>
+                            <input type="text" class="form-control rounded-pill px-3" id="textoRecordatorio"
+                                placeholder="Ej. Revisar avances" autocomplete="off" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark btn-sm rounded-pill w-100 py-2">
+                            Guardar recordatorio
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/taskManager.js"></script>
     <script src="js/index.js"></script>
+
 </body>
 
 </html>
