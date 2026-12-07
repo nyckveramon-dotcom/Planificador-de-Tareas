@@ -32,6 +32,9 @@ const inputTextoRecordatorio = document.getElementById('textoRecordatorio');
 let cargandoFrase = false;
 let fechaCalendario = new Date();
 const STORAGE_RECORDATORIOS = 'planificador_recordatorios'
+const SPOTIFY_CLIENT_ID = '6e1acfd8ea0a49d1908d844ff4d57a07';
+const SPOTIFY_REDIRECT_URI = window.location.origin + window.location.pathname;
+const SPOTIFY_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
 
 //frases motivacionales de respaldo por si la API no funciona
 const frasesMotivacionales = [
@@ -507,10 +510,6 @@ async function actualizarTemperaturaAPI() {
 }
 
 // Widget de música y conexión con Spotify (PKCE)
-const SPOTIFY_CLIENT_ID = '6e1acfd8ea0a49d1908d844ff4d57a07';
-const SPOTIFY_REDIRECT_URI = window.location.origin + window.location.pathname;
-const SPOTIFY_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
-
 function generarCodeVerifier(longitud = 64) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
     const valores = crypto.getRandomValues(new Uint8Array(longitud));
