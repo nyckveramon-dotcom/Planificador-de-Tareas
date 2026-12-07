@@ -32,14 +32,15 @@ class TaskManager {
         const newTask = [];
 
         //Recorre las tareas que se tienen actualmente
-        for(let task of this.tasks){
-            if(task.id !== taskId){
-                newTask.push(task);
-            }
+        for (let task of this.tasks) {
+        if (String(task.id) !== String(taskId)) {
+            newTask.push(task);
         }
+    }
 
         //reemplaza el anterior arreglo this.tasks por el nuevo arreglo newTask evidenciando la tarea eliminada
         this.tasks = newTask;
+        this.save();
     }
 
     //método guarda el estado del navegador a pesar de que se recargue la página
