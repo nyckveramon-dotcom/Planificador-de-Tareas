@@ -16,7 +16,7 @@
 }
 
 .main-bg {
-    background-image: url('./Imagen_fondo.jpg');
+    background-image: url('Imagen_fondo.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

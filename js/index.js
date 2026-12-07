@@ -610,7 +610,7 @@ async function alternarPlayPausaSpotify(token, reproducir) {
     });
 }
 
-async function iniciarMusicaSpotify() {
+async function iniciarMusica() {
     if (!btnPlayMusica) return;
 
     const urlParams = new URLSearchParams(window.location.search);
