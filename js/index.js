@@ -527,9 +527,7 @@ async function generarCodeChallenge(verifier) {
 }
 
 async function conectarSpotifyPKCE() {
-    if (!SPOTIFY_CLIENT_ID || SPOTIFY_CLIENT_ID === '6e1acfd8ea0a49d1908d844ff4d57a07') {
-        return;
-    }
+    if (!SPOTIFY_CLIENT_ID) return;
 
     const verifier = generarCodeVerifier();
     const challenge = await generarCodeChallenge(verifier);
@@ -565,10 +563,15 @@ async function intercambiarCodigoPorToken(code) {
         body
     });
 
-    if (!resp.ok) return null;
+    if (!resp.ok) {
+        console.warn('No se pudo intercambiar el código por token:', resp.status);
+        return null;
+    }
+
     const data = await resp.json();
     if (data.access_token) {
         localStorage.setItem('spotify_access_token', data.access_token);
+        localStorage.removeItem('spotify_code_verifier');
         window.history.replaceState({}, document.title, SPOTIFY_REDIRECT_URI);
         return data.access_token;
     }
@@ -580,6 +583,11 @@ async function obtenerCancionActualSpotify(token) {
         const resp = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
             headers: { Authorization: `Bearer ${token}` }
         });
+
+        if (resp.status === 401) {
+            localStorage.removeItem('spotify_access_token');
+            return;
+        }
 
         if (resp.status === 204 || !resp.ok) return;
 
@@ -604,19 +612,25 @@ async function alternarPlayPausaSpotify(token, reproducir) {
         ? 'https://api.spotify.com/v1/me/player/play'
         : 'https://api.spotify.com/v1/me/player/pause';
 
-    await fetch(endpoint, {
+    const resp = await fetch(endpoint, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}` }
     });
+
+    if (resp.status === 401) {
+        localStorage.removeItem('spotify_access_token');
+    } else if (!resp.ok && resp.status !== 204) {
+        console.warn('Spotify respondió al cambiar reproducción:', resp.status);
+    }
 }
 
 async function iniciarMusica() {
-    if (!btnPlayMusica) return;
+    if (!btnPlayMusica || !SPOTIFY_CLIENT_ID) return;
 
     const urlParams = new URLSearchParams(window.location.search);
     const code = urlParams.get('code');
 
-    if (code && SPOTIFY_CLIENT_ID !== '6e1acfd8ea0a49d1908d844ff4d57a07') {
+    if (code) {
         await intercambiarCodigoPorToken(code);
     }
 
@@ -624,11 +638,11 @@ async function iniciarMusica() {
     let reproduciendo = false;
 
     const iconoInicial = btnPlayMusica.querySelector('i');
-    if (iconoInicial && (!token || SPOTIFY_CLIENT_ID === '6e1acfd8ea0a49d1908d844ff4d57a07')) {
+    if (iconoInicial && !token) {
         iconoInicial.className = 'bi bi-play-fill';
     }
 
-    if (token && SPOTIFY_CLIENT_ID !== '6e1acfd8ea0a49d1908d844ff4d57a07') {
+    if (token) {
         obtenerCancionActualSpotify(token);
         setInterval(() => obtenerCancionActualSpotify(token), 15000);
     }
@@ -636,7 +650,7 @@ async function iniciarMusica() {
     btnPlayMusica.addEventListener('click', async () => {
         const tokenActual = localStorage.getItem('spotify_access_token');
 
-        if (SPOTIFY_CLIENT_ID !== '6e1acfd8ea0a49d1908d844ff4d57a07' && !tokenActual) {
+        if (!tokenActual) {
             conectarSpotifyPKCE();
             return;
         }
@@ -650,8 +664,6 @@ async function iniciarMusica() {
             progressBarMusica.style.opacity = reproduciendo ? '1' : '0.6';
         }
 
-        if (tokenActual && SPOTIFY_CLIENT_ID !== '6e1acfd8ea0a49d1908d844ff4d57a07') {
-            await alternarPlayPausaSpotify(tokenActual, reproduciendo);
-        }
+        await alternarPlayPausaSpotify(tokenActual, reproduciendo);
     });
 }
