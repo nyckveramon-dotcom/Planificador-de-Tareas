@@ -3,7 +3,7 @@ const taskManager = new TaskManager();
 
 //Se conecta los elementos del HTML-tareas
 const contenedorTareas = document.getElementById('contenedorTareas');
-const formularioNuevaTarea = document.getElementById('formularioNuevaTarea')
+const formularioNuevaTarea = document.getElementById('formularioNuevaTarea');
 
 //Se conecta con los demás elementos del HTML
 const btnToggleSidebar = document.getElementById('btnToggleSidebar');
@@ -21,34 +21,26 @@ const btnNuevoRecordatorio = document.getElementById('btnNuevoRecordatorio');
 const listaRecordatoriosEl = document.getElementById('listaRecordatorios');
 const tempPillEl = document.getElementById('tempActual');
 const tempCardEl = document.querySelector('.temp-big');
-const btnPlayMusica = document.getElementById('btnPlayMusica');
-const musicTitleEl = document.querySelector('.music-title');
-const musicArtistEl = document.querySelector('.music-artist');
-const progressBarMusica = document.querySelector('.music-progress-bar');
 const modalNuevoRecordatorioEl = document.getElementById('modalNuevoRecordatorio');
 const formularioNuevoRecordatorio = document.getElementById('formularioNuevoRecordatorio');
 const inputTextoRecordatorio = document.getElementById('textoRecordatorio');
 
 let cargandoFrase = false;
 let fechaCalendario = new Date();
-const STORAGE_RECORDATORIOS = 'planificador_recordatorios'
-const SPOTIFY_CLIENT_ID = '6e1acfd8ea0a49d1908d844ff4d57a07';
-const SPOTIFY_REDIRECT_URI = window.location.origin + window.location.pathname;
-const SPOTIFY_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
+const STORAGE_RECORDATORIOS = 'planificador_recordatorios';
 
 //frases motivacionales de respaldo por si la API no funciona
 const frasesMotivacionales = [
-   'La disciplina es el puente entre metas y logros. - Jim Rohn',
+    'La disciplina es el puente entre metas y logros. - Jim Rohn',
     'Pequeños pasos constantes construyen grandes resultados.',
     'No tienes que hacerlo todo hoy, solo avanzar un poco cada día.',
     'La claridad llega cuando empiezas a actuar, no cuando esperas.',
-    'Cuidar tu enfoque y tu descanso también es parte del progreso.' 
+    'Cuidar tu enfoque y tu descanso también es parte del progreso.'
 ];
 
 let indiceFrase = 0;
 
 //carga inicial
-
 taskManager.load();
 renderizarTareas();
 actualizarFechaYHora();
@@ -57,17 +49,16 @@ iniciarFrases();
 iniciarCalendario();
 iniciarRecordatorios();
 actualizarTemperaturaAPI();
-iniciarMusica();
 
 setInterval(actualizarFechaYHora, 60000);
 
 function renderizarTareas() {
+    if (!contenedorTareas) return;
     contenedorTareas.innerHTML = '';
 
     taskManager.tasks.forEach(tarea => {
         const estaCompletada = tarea.status === 'DONE' || tarea.status === 'COMPLETADA';
 
-        // Icono si está completada o pendiente
         const iconoCheck = estaCompletada
             ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>'
             : '<i class="bi bi-circle text-muted fs-5"></i>';
@@ -131,18 +122,13 @@ function renderizarTareas() {
     activarEventosEliminar();
 }
 
-//funcion para hacer interactivos los circulos del check
 function activarEventosCheck() {
     const botonesCheck = document.querySelectorAll('.btn-completar');
     botonesCheck.forEach(btn => {
         btn.addEventListener('click', () => {
             const idTarea = parseInt(btn.getAttribute('data-id'));
-            /*Esta línea le ordena a JavaScript que busque dentro de la lista de tareas aquella cuyo 
-            ID coincida con el botón presionado, guardando el resultado en la constante tareaEncontrada*/
             const tareaEncontrada = taskManager.getTaskById(idTarea);
 
-            //se valida si la tarea encotrada se encuentra por hacer que el evento la marque donde
-            //y si la tarea encontrada esta completada se puede hacer el evento de marcarse por hacer
             if (tareaEncontrada) {
                 if (tareaEncontrada.status === 'DONE' || tareaEncontrada.status === 'COMPLETADA') {
                     tareaEncontrada.status = 'PORHACER';
@@ -157,8 +143,6 @@ function activarEventosCheck() {
     });
 }
 
-//función para activar el boton Eliminar dentro del menú de 3 puntos
-
 function activarEventosEliminar() {
     const botonesEliminar = document.querySelectorAll('.delete-button');
 
@@ -172,68 +156,58 @@ function activarEventosEliminar() {
     });
 }
 
-//evento para capturar los datos del modal y guardarlos
+if (formularioNuevaTarea) {
+    formularioNuevaTarea.addEventListener('submit', function (e) {
+        e.preventDefault();
 
-formularioNuevaTarea.addEventListener('submit', function (e) {
-    e.preventDefault();//evitar que se recargue la pagina 
+        const nuevoTitulo = document.getElementById('tituloTarea').value;
+        const nuevaDescripcion = document.getElementById('descripcionTarea').value;
+        const horaInicio = document.getElementById('horaInicio').value;
+        const horaFin = document.getElementById('horaFin').value;
+        const nuevaFecha = document.getElementById('fechaTarea').value;
+        const nuevaCategoria = document.getElementById('categoriaTarea').value;
+        const nuevaPrioridad = document.getElementById('prioridadTarea').value;
+        const alertaError = document.getElementById('alertaError');
 
-    //se obtienen los valores escritos en el formulario//
+        const esValido = validFormFieldInput({
+            titulo: nuevoTitulo,
+            descripcion: nuevaDescripcion,
+            horaInicio: horaInicio,
+            horaFin: horaFin,
+            fecha: nuevaFecha,
+            categoria: nuevaCategoria,
+            prioridad: nuevaPrioridad
+        });
 
-    const nuevoTitulo = document.getElementById('tituloTarea').value;
-    const nuevaDescripcion = document.getElementById('descripcionTarea').value;
-    const horaInicio = document.getElementById('horaInicio').value;
-    const horaFin = document.getElementById('horaFin').value;
-    const nuevaFecha = document.getElementById('fechaTarea').value;
-    const nuevaCategoria = document.getElementById('categoriaTarea').value;
-    const nuevaPrioridad = document.getElementById('prioridadTarea').value;
-    const alertaError = document.getElementById('alertaError');
+        if (!esValido) {
+            alertaError.classList.remove('d-none');
+            return;
+        }
+        alertaError.classList.add('d-none');
 
-    //se valida primero con un objeto con las constantes
-    const esValido = validFormFieldInput({
-        titulo: nuevoTitulo,
-        descripcion: nuevaDescripcion,
-        horaInicio: horaInicio,
-        horaFin: horaFin,
-        fecha: nuevaFecha,
-        categoria: nuevaCategoria,
-        prioridad: nuevaPrioridad
-    })
+        const horario = `${horaInicio} - ${horaFin}`;
 
-    if (!esValido) {
-        alertaError.classList.remove('d-none');
-        return
-    }
-    alertaError.classList.add('d-none');
+        taskManager.addTask(
+            nuevoTitulo,
+            nuevaDescripcion,
+            horario,
+            nuevaFecha,
+            nuevaCategoria,
+            nuevaPrioridad
+        );
 
-    //Objeto de la nueva tarea a través de taskManager//
+        taskManager.save();
+        renderizarTareas();
+        renderizarCalendario();
 
-    const horario = `${horaInicio} - ${horaFin}`;
-
-    taskManager.addTask(
-        nuevoTitulo,
-        nuevaDescripcion,
-        horario,
-        nuevaFecha,
-        nuevaCategoria,
-        nuevaPrioridad
-    )
-
-    //Se actualiza la pantalla y persisten los datos
-    taskManager.save();
-    renderizarTareas();
-    renderizarCalendario();
-
-    //Se limpia el modal y se cierra el modal
-    formularioNuevaTarea.reset();
-    const modalElement = document.getElementById('modalNuevaTarea');
-    const modalBootstrap = bootstrap.Modal.getInstance(modalElement);
-    modalBootstrap.hide();
-})
-
-//Validaciones
+        formularioNuevaTarea.reset();
+        const modalElement = document.getElementById('modalNuevaTarea');
+        const modalBootstrap = bootstrap.Modal.getInstance(modalElement);
+        modalBootstrap?.hide();
+    });
+}
 
 function validFormFieldInput(data) {
-    //Si se cumple alguna de estas condiciones es porque existe un error en el formulario
     if (
         !data.titulo || data.titulo.trim() === "" ||
         !data.descripcion || data.descripcion.trim() === "" ||
@@ -243,28 +217,24 @@ function validFormFieldInput(data) {
         !data.categoria || data.categoria === "Seleccionar" || data.categoria === "" ||
         !data.prioridad || data.prioridad === "Seleccionar" || data.prioridad === ""
     ) {
-        return false; //los datos faltan o son inválidos
+        return false;
     }
-    return true; //Retorna verdadero si todo cumple
+    return true;
 }
 
-//Menú leteral colapsable a solo íconos
-
-function iniciarMenuColapsable(){
-    if(!btnToggleSidebar || !sidebarPanel || !dashboardShell) return;
+function iniciarMenuColapsable() {
+    if (!btnToggleSidebar || !sidebarPanel || !dashboardShell) return;
 
     btnToggleSidebar.addEventListener('click', () => {
         sidebarPanel.classList.toggle('is-collapsed');
         dashboardShell.classList.toggle('sidebar-collapsed');
-    })
+    });
 }
 
-//Hora y fecha automaticas
-
-function actualizarFechaYHora(){
+function actualizarFechaYHora() {
     const ahora = new Date();
 
-    if(horaActualEl){
+    if (horaActualEl) {
         horaActualEl.textContent = ahora.toLocaleTimeString('es-CO', {
             hour: 'numeric',
             minute: '2-digit',
@@ -272,22 +242,21 @@ function actualizarFechaYHora(){
         });
     }
 
-    if(fechaActualEl){
+    if (fechaActualEl) {
         const fechaFormateada = ahora.toLocaleDateString('es-CO', {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
             year: 'numeric'
         });
-        fechaActualEl.textContent =fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
+        fechaActualEl.textContent = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
     }
 }
 
-// frase que cambia con API y respaldo local 
 async function obtenerFraseDesdeAPI() {
-    try{
-        const respuesta = await fetch('https://www.positive-api.online/phrase/esp')
-        if(!respuesta.ok){
+    try {
+        const respuesta = await fetch('https://www.positive-api.online/phrase/esp');
+        if (!respuesta.ok) {
             throw new Error('No se pudo obtener la frase');
         }
 
@@ -296,15 +265,14 @@ async function obtenerFraseDesdeAPI() {
             ? data[Math.floor(Math.random() * data.length)]
             : data;
 
-        const frase =item?.phrase || item?.frase || item?.quote || item?.text;
+        const frase = item?.phrase || item?.frase || item?.quote || item?.text;
         const autor = item?.author || item?.autor;
 
-        if(!frase){
-            throw new Error('Formato de respuesta no reconocido')
+        if (!frase) {
+            throw new Error('Formato de respuesta no reconocido');
         }
         return autor ? `${frase} - ${autor}` : frase;
-
-    } catch (error){
+    } catch (error) {
         const fraseLocal = frasesMotivacionales[indiceFrase];
         indiceFrase = (indiceFrase + 1) % frasesMotivacionales.length;
         return fraseLocal;
@@ -312,24 +280,22 @@ async function obtenerFraseDesdeAPI() {
 }
 
 async function mostrarSiguienteFrase() {
-    if(!textoFraseEl || cargandoFrase) return;
+    if (!textoFraseEl || cargandoFrase) return;
     cargandoFrase = true;
     textoFraseEl.textContent = 'Buscando una frase...';
     textoFraseEl.textContent = await obtenerFraseDesdeAPI();
-    cargandoFrase = false;    
+    cargandoFrase = false;
 }
 
-function iniciarFrases(){
-    if(!textoFraseEl) return;
+function iniciarFrases() {
+    if (!textoFraseEl) return;
     mostrarSiguienteFrase();
 
-    if(quoteCardEl){
+    if (quoteCardEl) {
         quoteCardEl.style.cursor = 'pointer';
         quoteCardEl.addEventListener('click', mostrarSiguienteFrase);
     }
 }
-
-//Generar calendario dinámico
 
 function renderizarCalendario() {
     if (!calendarioDiasEl || !mesAnioLabelEl) return;
@@ -393,7 +359,6 @@ function iniciarCalendario() {
     }
 }
 
-// Recordatorios interactivos con localStorage
 function obtenerRecordatoriosGuardados() {
     const guardado = localStorage.getItem(STORAGE_RECORDATORIOS);
     if (guardado) {
@@ -507,162 +472,4 @@ async function actualizarTemperaturaAPI() {
         if (tempPillEl) tempPillEl.textContent = '23°C';
         if (tempCardEl) tempCardEl.textContent = '23°C';
     }
-}
-
-// Widget de música y conexión con Spotify (PKCE)
-function generarCodeVerifier(longitud = 64) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-    const valores = crypto.getRandomValues(new Uint8Array(longitud));
-    return Array.from(valores, v => chars[v % chars.length]).join('');
-}
-
-async function generarCodeChallenge(verifier) {
-    const data = new TextEncoder().encode(verifier);
-    const digest = await crypto.subtle.digest('SHA-256', data);
-    return btoa(String.fromCharCode(...new Uint8Array(digest)))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-}
-
-async function conectarSpotifyPKCE() {
-    if (!SPOTIFY_CLIENT_ID) return;
-
-    const verifier = generarCodeVerifier();
-    const challenge = await generarCodeChallenge(verifier);
-    localStorage.setItem('spotify_code_verifier', verifier);
-
-    const params = new URLSearchParams({
-        response_type: 'code',
-        client_id: SPOTIFY_CLIENT_ID,
-        scope: SPOTIFY_SCOPES,
-        redirect_uri: SPOTIFY_REDIRECT_URI,
-        code_challenge_method: 'S256',
-        code_challenge: challenge
-    });
-
-    window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
-}
-
-async function intercambiarCodigoPorToken(code) {
-    const verifier = localStorage.getItem('spotify_code_verifier');
-    if (!verifier) return null;
-
-    const body = new URLSearchParams({
-        client_id: SPOTIFY_CLIENT_ID,
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: SPOTIFY_REDIRECT_URI,
-        code_verifier: verifier
-    });
-
-    const resp = await fetch('https://accounts.spotify.com/api/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body
-    });
-
-    if (!resp.ok) {
-        console.warn('No se pudo intercambiar el código por token:', resp.status);
-        return null;
-    }
-
-    const data = await resp.json();
-    if (data.access_token) {
-        localStorage.setItem('spotify_access_token', data.access_token);
-        localStorage.removeItem('spotify_code_verifier');
-        window.history.replaceState({}, document.title, SPOTIFY_REDIRECT_URI);
-        return data.access_token;
-    }
-    return null;
-}
-
-async function obtenerCancionActualSpotify(token) {
-    try {
-        const resp = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-
-        if (resp.status === 401) {
-            localStorage.removeItem('spotify_access_token');
-            return;
-        }
-
-        if (resp.status === 204 || !resp.ok) return;
-
-        const data = await resp.json();
-        if (data?.item) {
-            if (musicTitleEl) musicTitleEl.textContent = data.item.name;
-            if (musicArtistEl) {
-                musicArtistEl.textContent = data.item.artists.map(a => a.name).join(', ');
-            }
-            const icono = btnPlayMusica?.querySelector('i');
-            if (icono) {
-                icono.className = data.is_playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
-            }
-        }
-    } catch (error) {
-        console.warn('No se pudo leer la reproducción actual de Spotify:', error);
-    }
-}
-
-async function alternarPlayPausaSpotify(token, reproducir) {
-    const endpoint = reproducir
-        ? 'https://api.spotify.com/v1/me/player/play'
-        : 'https://api.spotify.com/v1/me/player/pause';
-
-    const resp = await fetch(endpoint, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}` }
-    });
-
-    if (resp.status === 401) {
-        localStorage.removeItem('spotify_access_token');
-    } else if (!resp.ok && resp.status !== 204) {
-        console.warn('Spotify respondió al cambiar reproducción:', resp.status);
-    }
-}
-
-async function iniciarMusica() {
-    if (!btnPlayMusica || !SPOTIFY_CLIENT_ID) return;
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get('code');
-
-    if (code) {
-        await intercambiarCodigoPorToken(code);
-    }
-
-    const token = localStorage.getItem('spotify_access_token');
-    let reproduciendo = false;
-
-    const iconoInicial = btnPlayMusica.querySelector('i');
-    if (iconoInicial && !token) {
-        iconoInicial.className = 'bi bi-play-fill';
-    }
-
-    if (token) {
-        obtenerCancionActualSpotify(token);
-        setInterval(() => obtenerCancionActualSpotify(token), 15000);
-    }
-
-    btnPlayMusica.addEventListener('click', async () => {
-        const tokenActual = localStorage.getItem('spotify_access_token');
-
-        if (!tokenActual) {
-            conectarSpotifyPKCE();
-            return;
-        }
-
-        reproduciendo = !reproduciendo;
-        const icono = btnPlayMusica.querySelector('i');
-        if (icono) {
-            icono.className = reproduciendo ? 'bi bi-pause-fill' : 'bi bi-play-fill';
-        }
-        if (progressBarMusica) {
-            progressBarMusica.style.opacity = reproduciendo ? '1' : '0.6';
-        }
-
-        await alternarPlayPausaSpotify(tokenActual, reproduciendo);
-    });
 }
