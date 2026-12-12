@@ -25,6 +25,24 @@ class TaskManager {
         });
 
     }
+
+    // método para actualizar los datos de una tarea existente por su id
+    updateTask(taskId, titulo, descripcion, hora, fecha, categoria, prioridad) {
+        for (let task of this.tasks) {
+            if (String(task.id) === String(taskId)) {
+                task.titulo = titulo;
+                task.descripcion = descripcion;
+                task.hora = hora;
+                task.fecha = fecha;
+                task.categoria = categoria;
+                task.prioridad = prioridad;
+                break;
+            }
+        }
+
+        this.save();
+    }
+    
     //método para eliminar una tarea buscando por su id
     
     deleteTask(taskId){

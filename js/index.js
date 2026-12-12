@@ -24,6 +24,8 @@ const tempCardEl = document.querySelector('.temp-big');
 const modalNuevoRecordatorioEl = document.getElementById('modalNuevoRecordatorio');
 const formularioNuevoRecordatorio = document.getElementById('formularioNuevoRecordatorio');
 const inputTextoRecordatorio = document.getElementById('textoRecordatorio');
+const inputFechaTarea = document.getElementById('fechaTarea');
+const modalNuevaTareaEl = document.getElementById('modalNuevaTarea');
 
 let cargandoFrase = false;
 let fechaCalendario = new Date();
@@ -48,6 +50,7 @@ iniciarMenuColapsable();
 iniciarFrases();
 iniciarCalendario();
 iniciarRecordatorios();
+iniciarValidacionFechaTarea();
 actualizarTemperaturaAPI();
 
 setInterval(actualizarFechaYHora, 60000);
@@ -103,6 +106,9 @@ function renderizarTareas() {
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
                                 <li>
+                                    <button type="button" class="class="dropdown-item edit-button" data-task-id="${tarea.id}">
+                                        Eliminar
+                                    </button>
                                     <button type="button" class="dropdown-item text-danger delete-button" data-task-id="${tarea.id}">
                                         Eliminar
                                     </button>
@@ -148,12 +154,37 @@ function activarEventosEliminar() {
 
     botonesEliminar.forEach(btn => {
         btn.addEventListener('click', (event) => {
+            const confirmar = window.confirm('¿Deseas eliminar esta tarea?');
+            if(!confirmar)return;
+
             const taskId = Number(event.currentTarget.dataset.taskId);
             taskManager.deleteTask(taskId);
             renderizarTareas();
             renderizarCalendario();
         });
     });
+}
+
+function obtenerFechaHoyISO(){
+    const hoy = new Date();
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+}
+
+function iniciarValidacionFechaTarea(){
+    if(inputFechaTarea){
+        inputFechaTarea.min = obtenerFechaHoyISO();
+    }
+
+    if(modalNuevaTareaEl){
+        modalNuevaTareaEl.addEventListener('show.bs.modal', () => {
+            if (inputFechaTarea) {
+                inputFechaTarea.min = obtenerFechaHoyISO();
+            }
+        });
+    }
 }
 
 if (formularioNuevaTarea) {
@@ -180,9 +211,18 @@ if (formularioNuevaTarea) {
         });
 
         if (!esValido) {
+            alertaError.textContent = 'Todos los campos con * son obligatorios';
             alertaError.classList.remove('d-none');
             return;
         }
+
+        const hoyISO = obtenerFechaHoyISO();
+        if(nuevaFecha < hoyISO){
+            alertaError.textContent = 'No puedes seleccionar una fecha del pasado.';
+            alertaError.classList.remove('d-none');
+            return
+        }
+
         alertaError.classList.add('d-none');
 
         const horario = `${horaInicio} - ${horaFin}`;
@@ -390,24 +430,47 @@ function renderizarRecordatorios() {
 
     items.forEach(item => {
         const li = document.createElement('li');
+        li.className = 'd-flex justify-content-between align-items-center gap-2';
         li.innerHTML = `
-            <label class="reminder-item">
+            <label class="reminder-item flex-grow-1 mb-0">
                 <input type="checkbox" class="form-check-input" ${item.completado ? 'checked' : ''}>
                 <span class="${item.completado ? 'text-decoration-line-through text-muted' : ''}">${item.texto}</span>
             </label>
+            <button type="button"
+                class="btn btn-sm border-0 bg-transparent text-muted p-1 btn-eliminar-recordatorio"
+                data-id="${item.id}"
+                aria-label="Eliminar recordatorio"
+                title="Eliminar recordatorio">
+                <i class="bi bi-trash3"></i>
+            </button>
         `;
 
         const checkbox = li.querySelector('input[type="checkbox"]');
         checkbox.addEventListener('change', () => {
-            const actualizados = obtenerRecordatoriosGuardados().map(r =>
-                r.id === item.id ? { ...r, completado: checkbox.checked } : r
+            const actualizados = obtenerRecordatoriosGuardados().map(recordatorio =>
+                recordatorio.id === item.id ? { ...recordatorio, completado: checkbox.checked } : recordatorio
             );
             guardarRecordatorios(actualizados);
             renderizarRecordatorios();
         });
 
+        const btnEliminar = li.querySelector('.btn-eliminar-recordatorio');
+        btnEliminar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            eliminarRecordatorio(item.id);
+        });
+
         listaRecordatoriosEl.appendChild(li);
     });
+
+}
+
+function eliminarRecordatorio(id){
+    const actualizados = obtenerRecordatoriosGuardados().filter(
+        recordatorio => String(recordatorio.id) !== String(id)
+    );
+    guardarRecordatorios(actualizados);
+    renderizarRecordatorios();
 }
 
 function iniciarRecordatorios() {
