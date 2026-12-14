@@ -26,10 +26,13 @@ const formularioNuevoRecordatorio = document.getElementById('formularioNuevoReco
 const inputTextoRecordatorio = document.getElementById('textoRecordatorio');
 const inputFechaTarea = document.getElementById('fechaTarea');
 const modalNuevaTareaEl = document.getElementById('modalNuevaTarea');
+const tituloModalTareaEl = document.getElementById('modalNuevaTareaLabel');
+const btnSubmitTareaEl = formularioNuevaTarea?.querySelector('button[type="submit"]');
 
 let cargandoFrase = false;
-let fechaCalendario = new Date();
-const STORAGE_RECORDATORIOS = 'planificador_recordatorios';
+let fechaCalendario = new Date(); //Guarda el mes/año que se esta visualizando en el calendario
+const STORAGE_RECORDATORIOS = 'planificador_recordatorios';//Clave para guardar recordatorios en el localStorage
+let tareaEditandoId = null;
 
 //frases motivacionales de respaldo por si la API no funciona
 const frasesMotivacionales = [
@@ -51,10 +54,13 @@ iniciarFrases();
 iniciarCalendario();
 iniciarRecordatorios();
 iniciarValidacionFechaTarea();
+iniciarResetModalTarea();
 actualizarTemperaturaAPI();
 
+//Actualiza hora y fecha cada 60 segundos
 setInterval(actualizarFechaYHora, 60000);
 
+//Pinta todas las tarjetas de tareas dentro de #contenedorTareas
 function renderizarTareas() {
     if (!contenedorTareas) return;
     contenedorTareas.innerHTML = '';
@@ -106,9 +112,11 @@ function renderizarTareas() {
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
                                 <li>
-                                    <button type="button" class="class="dropdown-item edit-button" data-task-id="${tarea.id}">
-                                        Eliminar
+                                    <button type="button" class="dropdown-item edit-button" data-task-id="${tarea.id}">
+                                        Editar
                                     </button>
+                                </li>
+                                <li>
                                     <button type="button" class="dropdown-item text-danger delete-button" data-task-id="${tarea.id}">
                                         Eliminar
                                     </button>
@@ -124,10 +132,13 @@ function renderizarTareas() {
         contenedorTareas.innerHTML += tarjetaHTML;
     });
 
+    //Se reasignan los eventos cada vez que se regeneren las tarjetas en el DOM
     activarEventosCheck();
     activarEventosEliminar();
+    activarEventosEditar();
 }
 
+//Funcionalidad para cambiar el estado de una tarea entre 'PORHACER' y 'DONE' o 'COMPLETADA'
 function activarEventosCheck() {
     const botonesCheck = document.querySelectorAll('.btn-completar');
     botonesCheck.forEach(btn => {
@@ -142,20 +153,93 @@ function activarEventosCheck() {
                     tareaEncontrada.status = 'DONE';
                 }
 
-                taskManager.save();
-                renderizarTareas();
+                taskManager.save(); //Persiste el nuevo estado en localStorage
+                renderizarTareas(); //Refresca la vista para mostrar el tachado
             }
         });
     });
 }
 
+//Función para preparar el modal en modo edición cargando los datos actuales de la tarea seleccionada
+function activarEventosEditar() {
+    const botonesEditar = document.querySelectorAll('.edit-button');
+
+    botonesEditar.forEach(btn => {
+        btn.addEventListener('click', (event) => {
+            const taskId = event.currentTarget.dataset.taskId;
+            const tarea = taskManager.getTaskById(taskId);
+            if (!tarea) return;
+
+            //Marca que el formulario guardará cambios sobre esta tarea en vez de crear una nueva
+            tareaEditandoId = tarea.id;
+
+            //Rellena los campos con la información existente
+            document.getElementById('tituloTarea').value = tarea.titulo || '';
+            document.getElementById('descripcionTarea').value = tarea.descripcion || '';
+            document.getElementById('categoriaTarea').value = tarea.categoria || '';
+            document.getElementById('prioridadTarea').value = tarea.prioridad || '';
+
+            if (inputFechaTarea) {
+                const hoyISO = obtenerFechaHoyISO();
+                inputFechaTarea.min = (tarea.fecha && tarea.fecha < hoyISO) ? tarea.fecha : hoyISO;
+                inputFechaTarea.value = tarea.fecha || '';
+            }
+
+            //Limpia cualquier mensaje de error previo antes de mostrar el modal
+            const partesHora = (tarea.hora || '').split(' - ');
+            document.getElementById('horaInicio').value = partesHora[0]?.trim() || '';
+            document.getElementById('horaFin').value = partesHora[1]?.trim() || '';
+
+            if (tituloModalTareaEl) {
+                tituloModalTareaEl.textContent = 'Editar tarea';
+            }
+            if (btnSubmitTareaEl) {
+                btnSubmitTareaEl.textContent = 'Guardar cambios';
+            }
+
+            const alertaError = document.getElementById('alertaError');
+            if (alertaError) {
+                alertaError.textContent = 'Todos los campos con * son obligatorios';
+                alertaError.classList.add('d-none');
+            }
+
+            if (modalNuevaTareaEl) {
+                bootstrap.Modal.getOrCreateInstance(modalNuevaTareaEl).show();
+            }
+        });
+    });
+}
+//Función para reestablecer el modal y el estado de edición cuando se cierra
+function iniciarResetModalTarea() {
+    if (!modalNuevaTareaEl || !formularioNuevaTarea) return;
+
+    modalNuevaTareaEl.addEventListener('hidden.bs.modal', () => {
+        tareaEditandoId = null; //Vuelve al modo "Crear tarea nueva"
+        formularioNuevaTarea.reset();
+        if (inputFechaTarea) {
+            inputFechaTarea.min = obtenerFechaHoyISO();
+        }
+        if (tituloModalTareaEl) {
+            tituloModalTareaEl.textContent = 'Nueva tarea';
+        }
+        if (btnSubmitTareaEl) {
+            btnSubmitTareaEl.textContent = 'Guardar tarea';
+        }
+        const alertaError = document.getElementById('alertaError');
+        if (alertaError) {
+            alertaError.textContent = 'Todos los campos con * son obligatorios';
+            alertaError.classList.add('d-none');
+        }
+    });
+}
+//Elimina una tarea con previa conformación del usuario y actualiza las tareas
 function activarEventosEliminar() {
     const botonesEliminar = document.querySelectorAll('.delete-button');
 
     botonesEliminar.forEach(btn => {
         btn.addEventListener('click', (event) => {
             const confirmar = window.confirm('¿Deseas eliminar esta tarea?');
-            if(!confirmar)return;
+            if (!confirmar) return;
 
             const taskId = Number(event.currentTarget.dataset.taskId);
             taskManager.deleteTask(taskId);
@@ -165,31 +249,35 @@ function activarEventosEliminar() {
     });
 }
 
-function obtenerFechaHoyISO(){
+//Devuelve la fecha local de hoy en formato AAAA-MM-DD
+function obtenerFechaHoyISO() {
     const hoy = new Date();
     const anio = hoy.getFullYear();
+    //getMonth() empieza en 0 por eso se suma 1, padStart asegura dos digitos
     const mes = String(hoy.getMonth() + 1).padStart(2, '0');
     const dia = String(hoy.getDate()).padStart(2, '0');
     return `${anio}-${mes}-${dia}`;
 }
 
-function iniciarValidacionFechaTarea(){
-    if(inputFechaTarea){
+//Función para validar la fecha mínima es decir que no se puedan escoger fechas del pasado
+function iniciarValidacionFechaTarea() {
+    if (inputFechaTarea) {
         inputFechaTarea.min = obtenerFechaHoyISO();
     }
 
-    if(modalNuevaTareaEl){
+    if (modalNuevaTareaEl) {
         modalNuevaTareaEl.addEventListener('show.bs.modal', () => {
-            if (inputFechaTarea) {
+            if (inputFechaTarea && tareaEditandoId === null) {
                 inputFechaTarea.min = obtenerFechaHoyISO();
             }
         });
     }
 }
 
+// Maneja el envío del formulario para CREAR o ACTUALIZAR una tarea
 if (formularioNuevaTarea) {
     formularioNuevaTarea.addEventListener('submit', function (e) {
-        e.preventDefault();
+        e.preventDefault();//Evita que la página se recargue al enviar el formulario
 
         const nuevoTitulo = document.getElementById('tituloTarea').value;
         const nuevaDescripcion = document.getElementById('descripcionTarea').value;
@@ -200,6 +288,7 @@ if (formularioNuevaTarea) {
         const nuevaPrioridad = document.getElementById('prioridadTarea').value;
         const alertaError = document.getElementById('alertaError');
 
+        //Se envía un objeto previo para validar que todos los campos obligatorios tengan valor
         const esValido = validFormFieldInput({
             titulo: nuevoTitulo,
             descripcion: nuevaDescripcion,
@@ -216,27 +305,47 @@ if (formularioNuevaTarea) {
             return;
         }
 
+        //Validar que no se elija una fecha pasada, pero mantener la fecha pasada si se va a editar la tarea
         const hoyISO = obtenerFechaHoyISO();
-        if(nuevaFecha < hoyISO){
+        const tareaActual = tareaEditandoId !== null ? taskManager.getTaskById(tareaEditandoId) : null;
+        const conservarFechaPasada = tareaActual && tareaActual.fecha === nuevaFecha && nuevaFecha < hoyISO;
+
+        if (nuevaFecha < hoyISO && !conservarFechaPasada) {
             alertaError.textContent = 'No puedes seleccionar una fecha del pasado.';
             alertaError.classList.remove('d-none');
-            return
+            return;
         }
 
+        alertaError.textContent = 'Todos los campos con * son obligatorios';
         alertaError.classList.add('d-none');
 
         const horario = `${horaInicio} - ${horaFin}`;
 
-        taskManager.addTask(
-            nuevoTitulo,
-            nuevaDescripcion,
-            horario,
-            nuevaFecha,
-            nuevaCategoria,
-            nuevaPrioridad
-        );
+        //Se guarda el objeto según si estamos editando o creando
+        if (tareaEditandoId !== null) {
+            taskManager.updateTask(
+                tareaEditandoId,
+                nuevoTitulo,
+                nuevaDescripcion,
+                horario,
+                nuevaFecha,
+                nuevaCategoria,
+                nuevaPrioridad
+            );
+            tareaEditandoId = null;
+        } else {
+            taskManager.addTask(
+                nuevoTitulo,
+                nuevaDescripcion,
+                horario,
+                nuevaFecha,
+                nuevaCategoria,
+                nuevaPrioridad
+            );
+            taskManager.save();
+        }
 
-        taskManager.save();
+        //Refrescar las vistas y cerrar el modal
         renderizarTareas();
         renderizarCalendario();
 
@@ -246,7 +355,7 @@ if (formularioNuevaTarea) {
         modalBootstrap?.hide();
     });
 }
-
+//Verifica que ningun campo obligatorio este vacío o con la opción por defecto "Seleccionar"
 function validFormFieldInput(data) {
     if (
         !data.titulo || data.titulo.trim() === "" ||
@@ -262,6 +371,7 @@ function validFormFieldInput(data) {
     return true;
 }
 
+//Función para la interactividad del menu colapsable
 function iniciarMenuColapsable() {
     if (!btnToggleSidebar || !sidebarPanel || !dashboardShell) return;
 
@@ -271,6 +381,7 @@ function iniciarMenuColapsable() {
     });
 }
 
+//Formatea y muestra la hora y fecha actual
 function actualizarFechaYHora() {
     const ahora = new Date();
 
@@ -289,10 +400,12 @@ function actualizarFechaYHora() {
             month: 'long',
             year: 'numeric'
         });
+        //Pone en mayuscula la primera letra del día de la semana
         fechaActualEl.textContent = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
     }
 }
 
+// Consulta una frase motivacional en español desde una API externa; si falla, usa el arreglo local
 async function obtenerFraseDesdeAPI() {
     try {
         const respuesta = await fetch('https://www.positive-api.online/phrase/esp');
@@ -313,12 +426,14 @@ async function obtenerFraseDesdeAPI() {
         }
         return autor ? `${frase} - ${autor}` : frase;
     } catch (error) {
+        // Avanza de forma circular por frasesMotivacionales para no repetir siempre la primera
         const fraseLocal = frasesMotivacionales[indiceFrase];
         indiceFrase = (indiceFrase + 1) % frasesMotivacionales.length;
         return fraseLocal;
     }
 }
 
+// Controla el estado de carga mientras se obtiene la siguiente frase
 async function mostrarSiguienteFrase() {
     if (!textoFraseEl || cargandoFrase) return;
     cargandoFrase = true;
@@ -327,6 +442,7 @@ async function mostrarSiguienteFrase() {
     cargandoFrase = false;
 }
 
+// Carga la primera frase y permite cambiarla al hacer clic en la tarjeta
 function iniciarFrases() {
     if (!textoFraseEl) return;
     mostrarSiguienteFrase();
@@ -337,6 +453,7 @@ function iniciarFrases() {
     }
 }
 
+//Dibuja los días del mes en el widget de calendario y marca los días con tareas
 function renderizarCalendario() {
     if (!calendarioDiasEl || !mesAnioLabelEl) return;
 
@@ -347,15 +464,18 @@ function renderizarCalendario() {
     const mesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     mesAnioLabelEl.textContent = `${mesesCortos[mes]} ${anio}`;
 
+    // 0 = domingo, 6 = sábado; el día 0 del mes siguiente da la cantidad total de días del mes actual
     const primerDiaSemana = new Date(anio, mes, 1).getDay();
     const totalDiasMes = new Date(anio, mes + 1, 0).getDate();
 
+    // Set permite consultar en O(1) si una fecha tiene al menos una tarea asignada
     const fechasConTareas = new Set(
         (taskManager.tasks || []).map(t => t.fecha)
     );
 
     let htmlDias = '';
 
+    // Espacios vacíos antes del día 1 para alinear con el día de la semana correspondiente
     for (let i = 0; i < primerDiaSemana; i++) {
         htmlDias += `<span class="muted-day"></span>`;
     }
@@ -381,6 +501,7 @@ function renderizarCalendario() {
     calendarioDiasEl.innerHTML = htmlDias;
 }
 
+//Inicializa el calendario del widget y permite avanzar hacia un mes anterior o posterior
 function iniciarCalendario() {
     renderizarCalendario();
 
@@ -399,6 +520,7 @@ function iniciarCalendario() {
     }
 }
 
+// Lee los recordatorios guardados en localStorage; si no hay nada, toma los iniciales del HTML
 function obtenerRecordatoriosGuardados() {
     const guardado = localStorage.getItem(STORAGE_RECORDATORIOS);
     if (guardado) {
@@ -417,10 +539,12 @@ function obtenerRecordatoriosGuardados() {
     }));
 }
 
+// Serializa y guarda el arreglo de recordatorios en localStorage
 function guardarRecordatorios(items) {
     localStorage.setItem(STORAGE_RECORDATORIOS, JSON.stringify(items));
 }
 
+// Pinta la lista de recordatorios y conecta sus eventos de completar y eliminar
 function renderizarRecordatorios() {
     if (!listaRecordatoriosEl) return;
     const items = obtenerRecordatoriosGuardados();
@@ -462,10 +586,10 @@ function renderizarRecordatorios() {
 
         listaRecordatoriosEl.appendChild(li);
     });
-
 }
 
-function eliminarRecordatorio(id){
+// Filtra y elimina un recordatorio por su ID
+function eliminarRecordatorio(id) {
     const actualizados = obtenerRecordatoriosGuardados().filter(
         recordatorio => String(recordatorio.id) !== String(id)
     );
@@ -473,6 +597,7 @@ function eliminarRecordatorio(id){
     renderizarRecordatorios();
 }
 
+// Configura el modal para agregar nuevos recordatorios y su envío
 function iniciarRecordatorios() {
     renderizarRecordatorios();
 
@@ -512,7 +637,7 @@ function iniciarRecordatorios() {
     }
 }
 
-// API de temperatura (Open-Meteo - Soacha)
+// API de temperatura (Open-Meteo - Soacha) usa 23°C como respaldo si falla
 async function actualizarTemperaturaAPI() {
     const lat = 4.5794;
     const lon = -74.2168;

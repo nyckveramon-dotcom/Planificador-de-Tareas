@@ -16,7 +16,7 @@
 }
 
 .main-bg {
-    background-image: url('./Imagen_fondo.jpg');
+    background-image: url('./Imagen_fondo.jpeg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -56,7 +56,7 @@
     height: 34px;
     border-radius: 10px;
     border: 1px solid rgba(36, 59, 46, 0.18);
-    background-color: var(--blanco-calido);
+    background-color: var(--crema);
     color: var(--verde-oscuro);
     display: inline-flex;
     align-items: center;
@@ -199,11 +199,19 @@
 }
 
 .dash-card {
-    background-color: var(--blanco-calido--);
+    background-color: rgba(216, 227, 208, 0.90);
+    backdrop-filter: blur(4px);
     border-radius: 22px;
     padding: 1.25rem 1.4rem;
-    box-shadow: 0 8px 24px rgba(31, 41, 35, 0.05);
-    border: 1px solid rgba(55, 77, 60, 0.06);
+    box-shadow: 0 10px 26px rgba(31, 41, 35, 0.08);
+    border: 1px solid rgba(55, 77, 60, 0.16);
+}
+
+/* Tarjetas individuales de tareas dentro de #contenedorTareas */
+#contenedorTareas .card {
+    background-color: rgba(245, 241, 231, 0.95) !important;
+    border: 1px solid rgba(55, 77, 60, 0.14) !important;
+    box-shadow: 0 4px 12px rgba(31, 41, 35, 0.05) !important;
 }
 
 .card-heading {
@@ -337,10 +345,13 @@
 }
 
 .music-card {
-    background: linear-gradient(145deg, #3b5249 0%, #273831 100%);
+    background: rgba(216, 227, 208, 0.90);
+    backdrop-filter: blur(4px);
+    color: var(--texto-principal);
     border-radius: 22px;
     padding: 0.75rem;
-    box-shadow: 0 10px 24px rgba(39, 56, 49, 0.16);
+    box-shadow: 0 10px 26px rgba(31, 41, 35, 0.08);
+    border: 1px solid rgba(55, 77, 60, 0.16);
     flex-grow: 1;
     display: flex;
     flex-direction: column;
@@ -351,7 +362,8 @@
     width: 52px;
     height: 52px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #6b8e78, #496656);
+    background: linear-gradient(135deg, var(--verde-savia), var(--verde-bosque));
+    color: var(--blanco-calido);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -361,14 +373,14 @@
 .music-progress {
     height: 4px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(55, 77, 60, 0.18);
     overflow: hidden;
 }
 
 .music-progress-bar {
     width: 42%;
     height: 100%;
-    background-color: var(--blanco-calido);
+    background-color: var(--verde-bosque);
     border-radius: 999px;
 }
 
@@ -376,7 +388,7 @@
 .music-btn-play {
     border: none;
     background: transparent;
-    color: var(--blanco-calido);
+    color: var(--verde-oscuro);
     cursor: pointer;
 }
 
@@ -389,8 +401,8 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background-color: var(--blanco-calido);
-    color: #273831;
+    background-color: var(--verde-bosque);
+    color: var(--blanco-calido);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -400,7 +412,7 @@
 
 /* Frase */
 .quote-card {
-    background: linear-gradient(90deg, var(--blanco-calido) 65%, rgba(168, 182, 154, 0.22) 100%);
+    background: linear-gradient(90deg, rgba(216, 227, 208, 0.90) 65%, rgba(168, 182, 154, 0.22) 100%);
 }
 
 .quote-text {

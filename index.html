@@ -339,10 +339,61 @@
             </div>
         </div>
     </div>
+    <!-- Modal Vista de Calendario -->
+<div class="modal fade" id="modalCalendarioTareas" tabindex="-1" aria-labelledby="modalCalendarioTareasLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4 p-3">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" id="modalCalendarioTareasLabel">
+                    <i class="bi bi-calendar3 text-success me-2"></i>Calendario de tareas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-4">
+                    <!-- Columna izquierda: Calendario mensual -->
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span id="modalMesAnioLabel" class="fw-semibold"></span>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle"
+                                    id="btnModalMesAnterior" aria-label="Mes anterior">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle"
+                                    id="btnModalMesSiguiente" aria-label="Mes siguiente">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="calendar-weekdays mb-2">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span>
+                            <span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+                        <div id="modalCalendarioDias" class="calendar-days"></div>
+                    </div>
+
+                    <!-- Columna derecha: Tareas del día seleccionado -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3" id="tituloTareasFecha">Tareas del día</h6>
+                        <div id="listaTareasFecha" class="d-flex flex-column gap-2">
+                            <p class="text-muted small mb-0">Selecciona un día en el calendario.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/taskManager.js"></script>
     <script src="js/index.js"></script>
+    <script src="js/calendarioModal.js"></script>
+
 
 </body>
 

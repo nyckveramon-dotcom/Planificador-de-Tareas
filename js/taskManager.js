@@ -90,16 +90,13 @@ class TaskManager {
     }
 
     //función para ubicar la tarea por su id
-    getTaskById(taskId){
-        let foundTask;
-
-        for(let task of this.tasks){
-            if(task.id === taskId){
-                foundTask = task;
+    getTaskById(taskId) {
+        for (let task of this.tasks) {
+            if (String(task.id) === String(taskId)) {
+                return task;
             }
         }
-
-        return foundTask;
+        return undefined;
     }
 }
 
