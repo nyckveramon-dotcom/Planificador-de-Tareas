@@ -11,34 +11,36 @@
     --texto-secundario: #67726b;
 }
 
+/* Incluye padding y bordes dentro del ancho/alto total calculado de cada elemento */
 * {
     box-sizing: border-box;
 }
 
+/* Fondo general y tipografía base de la página */
 .main-bg {
     background-image: url('./Imagen_fondo.jpeg');
-    background-size: cover;
-    background-position: center;
+    background-size: cover; /* Cubre toda la pantalla manteniendo proporción */
+    background-position: center;/* Centra el motivo de fondo */
     background-repeat: no-repeat;
-    background-attachment: fixed; 
+    background-attachment: fixed; /* Fija el fondo al hacer scroll en escritorio */
     background-color: var(--crema);
     color: var(--texto-principal);
     font-family: 'Poppins', sans-serif;
     margin: 0;
-    min-height: 100vh;
+    min-height: 100vh; /* Ocupa al menos el 100% del alto de la ventana */
 }
 
-/* Estructura general */
+/* Estructura general del layout: sidebar fijo/colapsable + área principal */
 .dashboard-shell {
     display: grid;
-    grid-template-columns: 245px 1fr;
+    grid-template-columns: 245px 1fr;/* Columna lateral de 245px y contenido flexible (1fr) */
     min-height: 100vh;
     gap: 1.5rem;
     padding: 1.25rem;
-    transition: grid-template-columns 0.28s ease;
+    transition: grid-template-columns 0.28s ease; /* Anima el cambio al colapsar el menú */
 }
 
-.dashboard-shell.sidebar-collapsed {
+.dashboard-shell.sidebar-collapsed {/* Reduce la columna lateral cuando el menú está colapsado */
     grid-template-columns: 78px 1fr;
 }
 
@@ -80,7 +82,7 @@
     font-family: 'Montagu Slab', serif;
     transition: padding 0.25s ease, opacity 0.25s ease;
 }
-
+/* clamp(mínimo, ideal/fluido, máximo) ajusta el tamaño de fuente según el ancho de pantalla */
 .sidebar-banner h3 {
     color: var(--blanco-calido);
     font-weight: 600;
@@ -103,14 +105,14 @@
     padding: 0.7rem 1rem !important;
     font-size: 0.92rem;
     font-weight: 500;
-    white-space: nowrap;
+    white-space: nowrap; /* Evita que el texto del enlace salte a dos líneas */
     transition: background-color 0.2s ease, color 0.2s ease, justify-content 0.2s ease;
 }
 
 .sidebar-link i {
     font-size: 1.05rem;
     color: var(--verde-bosque);
-    flex-shrink: 0;
+    flex-shrink: 0; /* Evita que el ícono se aplaste si falta espacio horizontal */
 }
 
 .sidebar-link:hover {
@@ -128,7 +130,7 @@
     color: var(--verde-oscuro);
 }
 
-/* Estado colapsado (solo íconos) */
+/* Estado colapsado del sidebar: oculta banner y etiquetas, y centra íconos */
 .sidebar-panel.is-collapsed .sidebar-top-bar {
     justify-content: center !important;
 }
@@ -155,7 +157,7 @@
     display: none;
 }
 
-/* Contenido principal */
+/* Contenido principal: min-width: 0 evita que un grid/flex hijo desborde el ancho disponible */
 .dashboard-main {
     min-width: 0;
 }
@@ -190,14 +192,14 @@
     flex-shrink: 0;
 }
 
-/* Cuadrícula de widgets */
+/* Cuadrícula de 3 columnas iguales; minmax(0, 1fr) permite encoger sin desbordar */
 .widgets-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.25rem;
-    align-items: stretch;
+    align-items: stretch;/* Iguala la altura de las tarjetas de la misma fila */
 }
-
+/* Tarjetas principales con verde clarito translúcido y desenfoque de fondo */
 .dash-card {
     background-color: rgba(216, 227, 208, 0.90);
     backdrop-filter: blur(4px);
@@ -207,7 +209,7 @@
     border: 1px solid rgba(55, 77, 60, 0.16);
 }
 
-/* Tarjetas individuales de tareas dentro de #contenedorTareas */
+/* Tarjetas internas de cada tarea dentro del contenedor */
 #contenedorTareas .card {
     background-color: rgba(245, 241, 231, 0.95) !important;
     border: 1px solid rgba(55, 77, 60, 0.14) !important;
@@ -264,7 +266,7 @@
     color: var(--texto-principal);
 }
 
-/* Calendario */
+/* Grilla de 7 columnas para días de la semana y días del mes */
 .calendar-weekdays,
 .calendar-days {
     display: grid;
@@ -283,7 +285,7 @@
 .calendar-days {
     font-size: 0.85rem;
 }
-
+/* position: relative permite posicionar el punto (::after) relativo a cada celda de día */
 .day-cell {
     position: relative;
     padding: 0.3rem 0;
@@ -301,7 +303,7 @@
     color: var(--blanco-calido);
     font-weight: 600;
 }
-
+/* Punto indicador debajo del número cuando la fecha tiene tareas */
 .day-cell.has-dot::after {
     content: "";
     position: absolute;
@@ -330,7 +332,7 @@
     cursor: pointer;
 }
 
-/* Columna derecha: Temperatura + Música */
+/* Columna vertical que agrupa Temperatura y Música */
 .side-stack {
     display: flex;
     flex-direction: column;
@@ -343,7 +345,7 @@
     line-height: 1.1;
     color: var(--texto-principal);
 }
-
+/* Tarjeta de música alineada al mismo verde clarito; flex-grow: 1 llena el alto restante */
 .music-card {
     background: rgba(216, 227, 208, 0.90);
     backdrop-filter: blur(4px);
@@ -420,32 +422,32 @@
     font-size: 0.95rem;
 }
 
-/* Responsivo */
+/* Breakpoint para tablets / pantallas medianas (hasta 1100px) */
 @media (max-width: 1100px) {
     .widgets-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr; /* Pasa de 3 columnas a 2 */
     }
 
     .side-stack {
-        grid-column: span 2;
-        flex-direction: row;
+        grid-column: span 2;/* Ocupa las 2 columnas completas */
+        flex-direction: row;/* Coloca Temperatura y Música lado a lado */
     }
 
     .side-stack > * {
-        flex: 1;
+        flex: 1; /* Reparte el ancho en partes iguales */
     }
 }
-
+/* Breakpoint para celulares (hasta 768px) */
 @media (max-width: 768px) {
     .dashboard-shell,
     .dashboard-shell.sidebar-collapsed {
-        grid-template-columns: 1fr;
-        padding: 0.75rem;
+        grid-template-columns: 1fr;/* Una sola columna: menú arriba, contenido abajo */
+        padding: 0.75rem;/* Reduce márgenes internos para ganar espacio horizontal */
     }
 
     .widgets-grid,
     .side-stack {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr;/* Apila todos los widgets en una columna */
         flex-direction: column;
     }
 }
